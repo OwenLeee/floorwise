@@ -1,7 +1,9 @@
-import { lazy, Suspense, useLayoutEffect } from 'react';
+import { lazy, type ReactNode, Suspense, useLayoutEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from 'react-router';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { loadPage } from './load-page';
 
-const NotFound = lazy(() => import('./pages/NotFound'));
+const NotFound = lazy(() => loadPage(() => import('./pages/NotFound')));
 
 /** A followed link starts at the top. Back and forward keep the place, as browsers do. */
 function StartAtTop() {
@@ -14,13 +16,19 @@ function StartAtTop() {
   return null;
 }
 
+const Guarded = ({ children }: { children: ReactNode }) => (
+  <ErrorBoundary path={useLocation().pathname}>{children}</ErrorBoundary>
+);
+
 export const App = () => (
   <BrowserRouter>
     <StartAtTop />
-    <Suspense fallback={<div className="min-h-screen" />}>
-      <Routes>
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Suspense>
+    <Guarded>
+      <Suspense fallback={<div className="min-h-screen" />}>
+        <Routes>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </Guarded>
   </BrowserRouter>
 );
