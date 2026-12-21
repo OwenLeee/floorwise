@@ -39,6 +39,12 @@ function legs(add: AddBox, w: number, d: number, inset: number, size: number, he
   }
 }
 
+/** The other arm of a kitchen: a counter with no hob and no sink. */
+function worktop(add: AddBox, w: number, d: number) {
+  add(0, 0, 0, w, 0.86, d);
+  add(0, 0.86, 0, w, 0.04, d);
+}
+
 /** Each piece is drawn with its back to the top edge; `furnitureBoxes` turns it round. */
 const shapes: Record<FurnitureKind, (add: AddBox, w: number, d: number) => void> = {
   bed(add, w, d) {
@@ -92,9 +98,9 @@ const shapes: Record<FurnitureKind, (add: AddBox, w: number, d: number) => void>
     add(0, 0, 0, w, 0.42, d);
     add(w * 0.2, 0.46, d * 0.3, w * 0.6, 0.62, 0.05, 'dark');
   },
+  worktop,
   counter(add, w, d) {
-    add(0, 0, 0, w, 0.86, d);
-    add(0, 0.86, 0, w, 0.04, d);
+    worktop(add, w, d);
     if (w > 1.5) {
       add(w * 0.12, 0.9, 0.12, 0.5, 0.012, d - 0.24, 'dark');
       add(w * 0.62, 0.9, 0.14, 0.5, 0.012, d - 0.26, 'pale');

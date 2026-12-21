@@ -46,7 +46,7 @@ export const villageHouseFloor: FloorPlan = {
         item('bed', 7.35, 0.15, 1.1, 2),
         item('desk', 5.42, 0.25, 0.58, 1.3, 'west'),
         item('counter', 7.9, 5, 0.6, 2.45, 'east'),
-        item('counter', 5.75, 6.85, 2.15, 0.6, 'south'),
+        item('worktop', 5.75, 6.85, 2.15, 0.6, 'south'),
         item('toilet', 3.42, 1, 0.62, 0.4, 'west'),
         item('basin', 3.4, 1.7, 0.42, 0.55, 'west'),
         item('shower', 3.4, 0.1, 1.8, 0.8),

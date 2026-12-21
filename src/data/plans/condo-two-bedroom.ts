@@ -47,7 +47,7 @@ export const condoTwoBedroom: FloorPlan = {
         item('chair', 3.4, 4.4, 0.42, 0.42, 'south'),
         item('fridge', 0.1, 4.45, 0.74, 0.76, 'west'),
         item('counter', 0.1, 5.25, 0.65, 3.4, 'west'),
-        item('counter', 0.78, 8.05, 2.6, 0.64, 'south'),
+        item('worktop', 0.78, 8.05, 2.6, 0.64, 'south'),
         item('island', 1.8, 5.7, 1, 1.9),
         item('stool', 2.88, 5.95, 0.36, 0.36),
         item('stool', 2.88, 6.7, 0.36, 0.36),

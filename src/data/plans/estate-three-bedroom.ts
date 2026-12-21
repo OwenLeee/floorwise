@@ -59,7 +59,7 @@ export const estateThreeBedroom: FloorPlan = {
         item('bed', 6.75, 5.1, 1.5, 2, 'south'),
         item('wardrobe', 8.15, 3.9, 0.55, 0.9, 'east'),
         item('counter', 0.1, 6.5, 2.3, 0.6, 'south'),
-        item('counter', 0.1, 4.62, 0.58, 1.85, 'west'),
+        item('worktop', 0.1, 4.62, 0.58, 1.85, 'west'),
         item('basin', 4.3, 4.72, 0.42, 0.55, 'west'),
         item('toilet', 4.32, 5.5, 0.6, 0.4, 'west'),
         item('bath', 4.3, 6.35, 1.4, 0.75),

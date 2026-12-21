@@ -12,6 +12,7 @@ import type {
   Storey,
   Wall,
 } from '../../src/data/types';
+import { furnitureBoxes } from '../../src/geometry/furniture';
 import { homeArea, planArea } from '../../src/geometry/measure';
 import { roomsOf, standableRooms } from '../../src/geometry/rooms';
 import {
@@ -77,6 +78,7 @@ const belongsIn: Partial<Record<FurnitureKind, readonly RoomUse[]>> = {
   vanity: ['bathroom'],
   wardrobe: ['sleeping', 'living'],
   washer: ['storage', 'bathroom'],
+  worktop: ['kitchen'],
 };
 /** These have a wall behind them. */
 const againstWall: ReadonlySet<FurnitureKind> = new Set([
@@ -91,6 +93,7 @@ const againstWall: ReadonlySet<FurnitureKind> = new Set([
   'vanity',
   'wardrobe',
   'washer',
+  'worktop',
 ]);
 
 const opposite: Record<Side, Side> = { north: 'south', south: 'north', east: 'west', west: 'east' };
@@ -270,6 +273,16 @@ describe.each(homes)('$name', (home) => {
       }
     }
     expect(lost).toEqual([]);
+  });
+
+  it('has one hob', () => {
+    const hobs = storeys
+      .flatMap(({ furniture }) =>
+        furniture.filter(({ kind }) => belongsIn[kind]?.[0] === 'kitchen'),
+      )
+      .flatMap(furnitureBoxes)
+      .filter(({ finish }) => finish === 'dark');
+    expect(hobs).toHaveLength(1);
   });
 
   it('turns furniture the right way round', () => {

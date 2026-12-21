@@ -78,7 +78,8 @@ export type FurnitureKind =
   | 'tv-unit'
   | 'vanity'
   | 'wardrobe'
-  | 'washer';
+  | 'washer'
+  | 'worktop';
 
 /** The edge of its rectangle that a piece of furniture has its back to. */
 export type Side = 'north' | 'east' | 'south' | 'west';
