@@ -14,6 +14,7 @@ import { loadPage } from './load-page';
 
 const Results = lazy(() => loadPage(() => import('./pages/Results')));
 const HomeDetail = lazy(() => loadPage(() => import('./pages/HomeDetail')));
+const PlanViewer = lazy(() => loadPage(() => import('./pages/PlanViewer')));
 const NotFound = lazy(() => loadPage(() => import('./pages/NotFound')));
 
 /** /homes, /homes/vancouver and /homes/slipway-court share one place in the address. */
@@ -47,6 +48,7 @@ export const App = () => (
       <Suspense fallback={<div className="min-h-screen" />}>
         <Routes>
           <Route path="homes/:slug?" element={<Homes />} />
+          <Route path="homes/:slug/plan" element={<PlanViewer />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
