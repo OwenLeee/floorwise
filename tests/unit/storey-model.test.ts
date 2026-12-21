@@ -1,0 +1,54 @@
+import { type LineSegments, type Mesh, type Object3D, Raycaster, Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { homes } from '../../src/data/homes';
+import { wallParts } from '../../src/geometry/walls';
+import { StoreyModel } from '../../src/three/storey-model';
+
+const DOWN = new Vector3(0, -1, 0);
+
+/** Everything that shows, with hidden groups left out. */
+function shown(object: Object3D, found: Object3D[] = []): Object3D[] {
+  if (!object.visible) return found;
+  found.push(object);
+  for (const child of object.children) shown(child, found);
+  return found;
+}
+
+describe.each(homes)('the flat plan of $name', (home) => {
+  it('shows the swing of every door above the floor and the door', () => {
+    home.plan.storeys.forEach((storey, index) => {
+      const model = new StoreyModel(home, storey, index, false);
+      model.poseFromAbove(0, 0);
+      model.root.updateMatrixWorld(true);
+      const parts = shown(model.root);
+      const solid = parts.filter((part) => (part as Mesh).isMesh);
+      const corners = parts
+        .filter((part) => (part as LineSegments).isLineSegments)
+        .flatMap((part) => {
+          const { position } = (part as LineSegments).geometry.attributes;
+          if (!position) return [];
+          return Array.from({ length: position.count }, (_, i) =>
+            part.localToWorld(new Vector3().fromBufferAttribute(position, i)),
+          );
+        });
+      const doors = storey.walls.flatMap((wall) =>
+        wallParts(wall).openings.filter(({ kind }) => kind === 'door'),
+      );
+      for (const { hinge, ajar, shut } of doors) {
+        // Where the door is when it is half open, and at its open end.
+        const half = [0, 1].map((axis) => {
+          const [h = 0, a = 0, s = 0] = [hinge[axis], ajar[axis], shut[axis]];
+          return h + (a + s - 2 * h) * Math.SQRT1_2;
+        });
+        for (const [x = 0, z = 0] of [half, ajar]) {
+          const line = Math.max(
+            ...corners.filter((c) => Math.hypot(c.x - x, c.z - z) < 0.01).map((c) => c.y),
+          );
+          const ray = new Raycaster(new Vector3(x, 5, z), DOWN);
+          const top = ray.intersectObjects(solid, false)[0]?.point.y ?? Number.NEGATIVE_INFINITY;
+          expect(line - top, `door at ${hinge}`).toBeGreaterThan(0.005);
+        }
+      }
+    });
+  });
+});
