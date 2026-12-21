@@ -40,6 +40,7 @@
     "format": "biome check --write .",
     "typecheck": "tsc",
     "test": "vitest run",
-    "viewpoints": "node scripts/viewpoints.mjs"
+    "viewpoints": "node scripts/viewpoints.mjs",
+    "brand": "node scripts/brand-images.mjs"
   }
 }
