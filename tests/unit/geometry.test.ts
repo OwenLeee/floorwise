@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findHome, homes } from '../../src/data/homes';
-import { casement, door, inside, item, outside } from '../../src/data/plans/builders';
+import { bay, casement, door, inside, item, outside } from '../../src/data/plans/builders';
 import type { FurnitureKind, Home, Side } from '../../src/data/types';
 import saved from '../../src/data/viewpoints.json';
 import { filterHomes, readFilters } from '../../src/geometry/filter-homes';
@@ -14,6 +14,7 @@ import {
   homeArea,
   roomArea,
 } from '../../src/geometry/measure';
+import { planExtent } from '../../src/geometry/plan-extent';
 import { findRoom, roomsToPicture, slugify } from '../../src/geometry/rooms';
 import { wallParts } from '../../src/geometry/walls';
 import { compassName, inSector, sweep } from '../../src/geometry/windows';
@@ -133,6 +134,22 @@ describe('furniture', () => {
         expect(box.z + box.depth).toBeLessThanOrEqual(4.1 + 0.02);
       }
     }
+  });
+});
+
+describe('drawings', () => {
+  it('leave room for bay windows and put storeys side by side', () => {
+    const storey = {
+      width: 4,
+      depth: 3,
+      walls: [outside([0, 0], [4, 0], bay(1, 1)), outside([0, 3], [4, 3])],
+      rooms: [],
+      furniture: [],
+    };
+    const extent = planExtent({ id: 'test', storeys: [storey, storey] });
+    expect(extent.top).toBe(0.6);
+    expect(extent.offsets).toEqual([0, 4.9]);
+    expect(extent.width).toBeCloseTo(8.9 + 0.28);
   });
 });
 
