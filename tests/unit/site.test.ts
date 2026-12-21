@@ -1,5 +1,57 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadPage } from '../../src/load-page';
+import hosting from '../../vercel.json';
+
+const headersFor = (path: string) =>
+  Object.fromEntries(
+    hosting.headers
+      .filter(({ source }) => new RegExp(`^${source}$`).test(path))
+      .flatMap(({ headers }) => headers.map(({ key, value }) => [key, value])),
+  );
+
+describe('security headers', () => {
+  const everywhere = headersFor('/');
+
+  it('allows only this site and the map tiles', () => {
+    const policy = Object.fromEntries(
+      (everywhere['Content-Security-Policy'] ?? '').split('; ').map((directive) => {
+        const [name, ...sources] = directive.split(' ');
+        return [name, sources.join(' ')];
+      }),
+    );
+    expect(policy).toEqual({
+      'default-src': "'none'",
+      'script-src': "'self'",
+      'worker-src': "'self'",
+      'style-src': "'self'",
+      'font-src': "'self'",
+      'img-src': "'self' data: blob:",
+      'connect-src': "'self' https://tiles.openfreemap.org",
+      'manifest-src': "'self'",
+      'base-uri': "'none'",
+      'form-action': "'none'",
+      'frame-ancestors': "'none'",
+      'upgrade-insecure-requests': '',
+    });
+  });
+  it.each([
+    ['Strict-Transport-Security', /^max-age=\d{8,}/],
+    ['X-Content-Type-Options', /^nosniff$/],
+    ['X-Frame-Options', /^DENY$/],
+    ['Referrer-Policy', /^strict-origin-when-cross-origin$/],
+    ['Cross-Origin-Opener-Policy', /^same-origin$/],
+    ['Permissions-Policy', /camera=\(\), geolocation=\(\), microphone=\(\)/],
+  ])('sends %s with every page', (name, value) => {
+    for (const path of ['/', '/homes/slipway-court', '/assets/index.js']) {
+      expect(headersFor(path)[name]).toMatch(value);
+    }
+  });
+  it('keeps invented homes out of search engines, and files in the cache', () => {
+    expect(headersFor('/homes/slipway-court')['X-Robots-Tag']).toBe('noindex');
+    expect(everywhere['X-Robots-Tag']).toBeUndefined();
+    expect(headersFor('/assets/index.js')['Cache-Control']).toContain('immutable');
+  });
+});
 
 describe('page code that does not load', () => {
   const gone = () => Promise.reject(new Error('404'));
