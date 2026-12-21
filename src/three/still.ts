@@ -24,10 +24,20 @@ let renderer: WebGLRenderer | undefined;
 let release: ReturnType<typeof setTimeout> | undefined;
 
 function borrowRenderer(): WebGLRenderer {
-  renderer ??= createRenderer(document.createElement('canvas'), true);
+  renderer ??= createSpareRenderer();
   // Not while a picture is being made, which can take seconds on a slow machine.
   clearTimeout(release);
   return renderer;
+}
+
+function createSpareRenderer(): WebGLRenderer {
+  const canvas = document.createElement('canvas');
+  // Before three.js hears of a loss, because it would ask for the memory back. A renderer that has
+  // come back looks healthy, but the picture it was making is blank.
+  canvas.addEventListener('webglcontextlost', () => {
+    if (renderer?.domElement === canvas) letGo();
+  });
+  return createRenderer(canvas, true);
 }
 
 function letGo(): void {
@@ -41,7 +51,8 @@ const isLost = (target: WebGLRenderer): boolean => target.getContext().isContext
 
 /**
  * Draws a picture and returns it as an image file in memory. A browser can take graphics memory
- * back at any moment, which would leave the picture blank, so a lost renderer gets one replacement.
+ * back at any moment, which would leave the picture blank, so a renderer that lost its memory at any
+ * point before the picture was ready gets one replacement.
  */
 export async function drawStill(request: StillRequest): Promise<Blob> {
   try {
@@ -49,7 +60,7 @@ export async function drawStill(request: StillRequest): Promise<Blob> {
       if (renderer && isLost(renderer)) letGo();
       const target = borrowRenderer();
       const picture = await drawWith(target, request);
-      if (picture && !isLost(target)) return picture;
+      if (picture && renderer === target && !isLost(target)) return picture;
     }
     throw new Error('No picture was drawn');
   } finally {
