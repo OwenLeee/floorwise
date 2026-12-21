@@ -11,6 +11,7 @@ import { ModelPicture } from '../components/ModelPicture';
 import { PlanDrawing } from '../components/PlanDrawing';
 import { RoomLink } from '../components/RoomLink';
 import { ScaleBar } from '../components/ScaleBar';
+import type { StageStatus } from '../components/stage-context';
 import { cities, cityIds } from '../data/cities';
 import { findHome, homes, homesIn } from '../data/homes';
 import type { Home } from '../data/types';
@@ -55,6 +56,7 @@ export default function Landing() {
 function Hero({ children }: { children: React.ReactNode }) {
   const [home, setHome] = useState<Home>(() => featured[0] ?? (homes[0] as Home));
   usePageGround(home.paint);
+  const [status, setStatus] = useState<StageStatus>('loading');
   const copy = useRef<HTMLDivElement>(null);
   const base = useRef<HTMLDivElement>(null);
   const insets = useCallback((width: number, height: number): Insets => {
@@ -77,6 +79,7 @@ function Hero({ children }: { children: React.ReactNode }) {
           storey={home.plan.storeys.length - 1}
           insets={insets}
           landscape={landscape}
+          onStatus={setStatus}
           className="flex h-[max(660px,min(calc(100svh-64px),840px))] flex-col tablet:h-[max(600px,min(calc(100vh-78px),860px))]"
         >
           <div
@@ -90,8 +93,10 @@ function Hero({ children }: { children: React.ReactNode }) {
               Walk through the floor plan before you visit.
             </p>
             <p className="mt-1.5 mb-3.5 max-w-[42ch] text-[15px] leading-[1.4] tablet:mt-3 tablet:mb-[26px] tablet:max-w-[36ch] tablet:text-[17px] tablet:leading-normal">
-              Six in Hong Kong, six in Vancouver, all drawn at one scale. Slide the walls up, pick a
-              room and look out of the window.
+              Six in Hong Kong, six in Vancouver, all drawn at one scale.{' '}
+              {status === 'unavailable'
+                ? 'This browser cannot show the 3D models, so here are the measured plans.'
+                : 'Slide the walls up, pick a room and look out of the window.'}
             </p>
             <Link to={paths.allHomes} className={`${solidButton} pointer-events-auto`}>
               Browse {homes.length} homes <Icon name="right" />
@@ -283,7 +288,7 @@ function About() {
             home={example}
             width={800}
             height={1000}
-            pixelsPerMetre={58}
+            pixelsPerMetre={52}
             className="aspect-[4/5]"
           />
         </div>
