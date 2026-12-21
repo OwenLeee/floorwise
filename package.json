@@ -40,6 +40,8 @@
     "format": "biome check --write .",
     "typecheck": "tsc",
     "test": "vitest run",
+    "size": "node scripts/check-size.mjs",
+    "frames": "node scripts/measure-frames.mjs",
     "viewpoints": "node scripts/viewpoints.mjs",
     "brand": "node scripts/brand-images.mjs"
   }
