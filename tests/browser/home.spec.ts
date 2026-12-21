@@ -121,18 +121,29 @@ test('viewer: closing a room picture goes back to the home', async ({ page }) =>
   await expect(page).toHaveURL('/');
 });
 
-test('viewer: more presses of Escape while it closes do not leave the home', async ({ page }) => {
+test('viewer: a second Escape while it closes does not leave the home', async ({ page }) => {
   await page.goto('/homes/hong-kong');
   await page.locator('a[data-home="slipway-court"]').click();
   await page.getByRole('link', { name: 'Open full screen' }).click();
   await expect(page.getByRole('link', { name: 'Close' })).toBeVisible();
-  // Closing takes a moment, and where in it the second press falls is up to the visitor.
-  await page.evaluate(async () => {
-    for (const end = performance.now() + 500; performance.now() < end; ) {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-      await new Promise((resolve) => setTimeout(resolve, 2));
-    }
+  // After a reload, the page of the home has to load again, and the viewer waits for it.
+  let send = () => {};
+  const sent = new Promise<void>((resolve) => {
+    send = resolve;
   });
+  await page.route(/\/assets\/HomeDetail-.*\.js$/, async (route) => {
+    await sent;
+    await route.continue();
+  });
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Close' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL('/homes/slipway-court');
+  await page.keyboard.press('Escape');
+  // Time for the address to change once more, if it is going to.
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL('/homes/slipway-court');
+  send();
   await expect(page.getByRole('region', { name: 'Facts and rooms' })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL('/homes/hong-kong');
