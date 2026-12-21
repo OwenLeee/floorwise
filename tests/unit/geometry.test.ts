@@ -1,10 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { homes } from '../../src/data/homes';
+import { findHome, homes } from '../../src/data/homes';
 import { casement, door, inside, item, outside } from '../../src/data/plans/builders';
-import type { FurnitureKind, Side } from '../../src/data/types';
+import type { FurnitureKind, Home, Side } from '../../src/data/types';
 import { furnitureBoxes } from '../../src/geometry/furniture';
+import {
+  formatBedrooms,
+  formatHomeArea,
+  formatLength,
+  formatRent,
+  formatShortRent,
+  homeArea,
+  roomArea,
+} from '../../src/geometry/measure';
 import { wallParts } from '../../src/geometry/walls';
 import { compassName, inSector, sweep } from '../../src/geometry/windows';
+
+const home = (id: string): Home => {
+  const found = findHome(id);
+  if (!found) throw new Error(`No home called ${id}`);
+  return found;
+};
 
 describe('walls', () => {
   it('splits round openings, in any order', () => {
@@ -48,6 +63,31 @@ describe('compass', () => {
     expect(inSector([350, 20], 5)).toBe(true);
     expect(inSector([-10, 20], 355)).toBe(true);
     expect(inSector([350, 20], 30)).toBe(false);
+  });
+});
+
+describe('sizes', () => {
+  it('measures rooms between wall faces', () => {
+    expect(roomArea({ width: 3.12, depth: 4.12 })).toBeCloseTo(12);
+  });
+  it('does not count the open space over a double-height room', () => {
+    expect(homeArea(home('ropewalk-lofts'))).toBeCloseTo(6.2 * 9.4 * 2 - 6.2 * 5.2);
+  });
+  it('uses the words and units of each city', () => {
+    expect(formatRent(home('slipway-court'))).toBe('HK$18,800');
+    expect(formatHomeArea(home('slipway-court'))).toBe('481 ft²');
+    expect(formatRent(home('blue-heron-row'))).toBe('C$5,400');
+    expect([2150, 2850, 9800, 21500, 5000].map((rent) => formatShortRent({ rent }))).toEqual([
+      '2.2k',
+      '2.9k',
+      '9.8k',
+      '21.5k',
+      '5k',
+    ]);
+    expect(formatHomeArea(home('blue-heron-row'))).toBe('1,254 sq ft');
+    expect(formatLength(home('slipway-court'), 6.25)).toBe('6.3 m');
+    expect(formatLength(home('blue-heron-row'), 3.048)).toBe('10′0″');
+    expect([0, 1, 3].map(formatBedrooms)).toEqual(['Studio', '1 bedroom', '3 bedrooms']);
   });
 });
 
