@@ -10,7 +10,7 @@ Floorwise is a portfolio demo about reading floor plans. It has twelve rental ho
 
 ## Run it
 
-You need Node 22.12 or newer.
+You need Node 22.22 or newer.
 
 ```sh
 npm ci --ignore-scripts
@@ -85,13 +85,20 @@ A home on the 17th floor that faces south sees whatever is listed to the south, 
 2. Run `npm run viewpoints`.
 3. Run `npm test`. The tests check that you can walk from the front door to every room, that every bit of floor is in one room, that furniture stands in the right rooms and clear of each door's swing, and that the main window looks towards what the page says it does. They also want the way the home faces, in `tests/unit/homes.test.ts`.
 
+## After the first deploy
+
+Two things that no test here covers:
+
+- Ask for a file that does not exist: `curl -I https://<site>/assets/nothing.js`. The answer must not carry the one-year `Cache-Control` that `vercel.json` gives to `/assets/`, or a visitor could keep the missing file after a rollback.
+- Open the site on a real phone. Drag the lever, scroll past a map with one finger, stand in a room, and come back to the tab after using another app.
+
 ## Licence
 
 The code is public to read, not to reuse. All rights are reserved.
 
 ## Credits
 
-The parts below belong to others and keep their own licences. The build writes the full notices to `third-party-notices.txt`, and the footer links to it.
+The parts below belong to others and keep their own licences. The footer links to the full notices, `third-party-notices.txt`, which the build and the dev server make from the installed packages.
 
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/). This includes the drawn maps in `src/map/drawn/`, which are simplified from it.
 - Map tiles by [OpenFreeMap](https://openfreemap.org), with the [OpenMapTiles](https://www.openmaptiles.org/) schema (CC BY 4.0).

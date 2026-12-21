@@ -93,7 +93,7 @@ test('the focus ring stands out in the evening', async ({ page }) => {
 
 test('the footer leads to the notices of other people’s work', async ({ page }) => {
   await page.goto('/');
-  const link = page.getByRole('link', { name: 'Third-party notices' });
+  const link = page.getByRole('link', { name: 'Licences' });
   // Safari styles plain text with a style sheet of its own, which the policy refuses, so ask for
   // the file without opening it.
   const file = await page.request.get((await link.getAttribute('href')) ?? '');
