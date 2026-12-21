@@ -60,6 +60,16 @@ test('viewer: opens a shared address in the right room', async ({ page }) => {
   await expect(page.getByRole('application', { name: /^Model of the home/ })).toBeVisible();
 });
 
+test('viewer: both switches and the chosen room fit on the screen', async ({ page }) => {
+  await page.goto('/homes/blue-heron-row/plan?room=bathroom');
+  await expect(readyStage(page)).toBeVisible();
+  for (const name of ['Day', 'Evening', 'Main floor', 'Upper floor']) {
+    await expect(page.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 });
+  }
+  const chosen = page.getByRole('button', { name: /^Bathroom/, pressed: true });
+  await expect(chosen).toBeInViewport({ ratio: 1 });
+});
+
 test('viewer: Escape steps out first and closes second', async ({ page }) => {
   await page.goto('/homes/slipway-court/plan?room=kitchen');
   await expect(readyStage(page)).toBeVisible();

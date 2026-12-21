@@ -24,4 +24,4 @@ export interface MapEngineOptions {
 }
 
 /** Free space round the pins, in pixels. There is more at the top, for the city name. */
-export const PIN_PADDING = { top: 84, right: 92, bottom: 56, left: 75 };
+export const PIN_PADDING = { top: 84, right: 100, bottom: 56, left: 75 };

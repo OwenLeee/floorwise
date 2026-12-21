@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { Home } from '../data/types';
 import { formatRoomArea } from '../geometry/measure';
 import { type StandableRoom, standableRooms } from '../geometry/rooms';
@@ -20,10 +21,17 @@ export function RoomList({
   disabled = false,
 }: RoomListProps) {
   const rooms = standableRooms(home);
+  const marked = useRef<HTMLButtonElement>(null);
+  // On a phone, the room you stand in may be further along the strip than the screen is wide.
+  const inStrip = strip && current?.slug;
+  useEffect(() => {
+    if (inStrip) marked.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [inStrip]);
+
   const isTall = home.plan.storeys.length > 1;
   const row = `flex min-h-11 w-full items-center justify-between gap-3 border-t border-line text-left text-[15px] font-semibold ${
     strip
-      ? 'max-tablet:w-auto max-tablet:flex-none max-tablet:border-0 max-tablet:px-3.5 max-tablet:whitespace-nowrap max-tablet:ink-frame'
+      ? 'max-tablet:w-auto max-tablet:scroll-mx-4 max-tablet:flex-none max-tablet:border-0 max-tablet:px-3.5 max-tablet:whitespace-nowrap max-tablet:ink-frame'
       : ''
   }`;
   return home.plan.storeys.map((storey, index) => (
@@ -52,6 +60,7 @@ export function RoomList({
                 ) : (
                   <button
                     type="button"
+                    ref={current?.slug === room.slug ? marked : undefined}
                     aria-pressed={current?.slug === room.slug}
                     onClick={() => onEnter(room)}
                     className={`${row} not-aria-pressed:hover:bg-wash aria-pressed:bg-ink aria-pressed:px-3 aria-pressed:text-paper`}

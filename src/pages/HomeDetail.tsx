@@ -116,7 +116,7 @@ export default function HomeDetail({ home }: { home: Home }) {
                   to={paths.plan(home, { room, evening })}
                   state={FROM_HOME}
                   aria-label="Open full screen"
-                  className={`${ghostButton} max-tablet:px-[13px]`}
+                  className={`${ghostButton} ml-auto max-tablet:px-[13px]`}
                 >
                   <Icon name="expand" /> <span className="max-tablet:hidden">Full screen</span>
                 </Link>

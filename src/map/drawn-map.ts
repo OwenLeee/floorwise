@@ -177,7 +177,10 @@ export async function createDrawnMap(
         freeHeight / Math.max(60, bottom - top),
       );
       scale = Math.max(0.13, Math.min(1.6, tight));
-      centre = [(left + right) / 2, (top + bottom) / 2 - 14 / scale];
+      centre = [
+        (left + right) / 2 + (PIN_PADDING.right - PIN_PADDING.left) / 2 / scale,
+        (top + bottom) / 2 + (PIN_PADDING.bottom - PIN_PADDING.top) / 2 / scale,
+      ];
       changed();
     },
     focus(place) {
