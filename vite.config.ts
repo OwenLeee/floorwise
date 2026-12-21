@@ -37,7 +37,12 @@ const notFoundPage: Plugin = {
 /** The licences of everything the site sends to a visitor. The footer links to them. */
 const notices: Plugin = {
   name: 'third-party-notices',
-  apply: 'build',
+  configureServer(server) {
+    server.middlewares.use('/third-party-notices.txt', (_, response) => {
+      response.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      response.end(thirdPartyNotices());
+    });
+  },
   generateBundle() {
     this.emitFile({
       type: 'asset',

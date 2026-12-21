@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { createServer } from 'vite';
 import { describe, expect, it, vi } from 'vitest';
 import { shippedPackages, thirdPartyNotices } from '../../scripts/third-party-notices';
 import { loadPage } from '../../src/load-page';
@@ -75,6 +76,18 @@ describe('third-party notices', () => {
     }
     expect(text).toContain('SIL OPEN FONT LICENSE');
     expect(text).toContain('Open Database License');
+  });
+  it('is there during development too, before any build', async () => {
+    const server = await createServer({ logLevel: 'silent', server: { port: 0 } });
+    try {
+      await server.listen();
+      const [address = ''] = server.resolvedUrls?.local ?? [];
+      const answer = await fetch(new URL('/third-party-notices.txt', address));
+      expect(answer.headers.get('content-type')).toContain('text/plain');
+      expect(await answer.text()).toBe(text);
+    } finally {
+      await server.close();
+    }
   });
 });
 

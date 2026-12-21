@@ -57,6 +57,9 @@ jobs:
       - run: xvfb-run -a npm run test:browser -- --project=${{ matrix.browser }} --project=${{ matrix.browser }}-phone
       - name: Lose the graphics memory forty times over
         if: matrix.browser == 'webkit' && !cancelled()
+        env:
+          # Beside the report of the step above, which it would replace otherwise.
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/graphics-memory
         run: xvfb-run -a npm run test:browser -- --project=webkit --project=webkit-phone --grep "no picture is blank" --repeat-each=20
       - name: Save pictures of the main screens
         if: matrix.browser == 'chromium' && !cancelled()
