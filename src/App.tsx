@@ -11,6 +11,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { isCityId } from './data/cities';
 import { findHome } from './data/homes';
 import { loadPage } from './load-page';
+import Landing from './pages/Landing';
 
 const Results = lazy(() => loadPage(() => import('./pages/Results')));
 const HomeDetail = lazy(() => loadPage(() => import('./pages/HomeDetail')));
@@ -47,6 +48,7 @@ export const App = () => (
     <Guarded>
       <Suspense fallback={<div className="min-h-screen" />}>
         <Routes>
+          <Route index element={<Landing />} />
           <Route path="homes/:slug?" element={<Homes />} />
           <Route path="homes/:slug/plan" element={<PlanViewer />} />
           <Route path="*" element={<NotFound />} />
