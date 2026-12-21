@@ -29,6 +29,10 @@ type Place = readonly [x: number, z: number];
  */
 export type Keep = (dx: number, dz: number, halfWidth: number, halfDepth: number) => boolean;
 
+/** Roads lie this far above the water, or the two would flicker when the model is pressed flat. */
+const WATER_LEVEL = 0.012;
+const ROAD_LEVEL = 0.04;
+
 /** Nothing stands further from the walls than this, in model metres. */
 const OUTER_EDGE = 4.9;
 
@@ -213,7 +217,7 @@ class LandscapeBuilder {
     const steps = 36;
     const point = (bearing: number, gap: number): Vec3 => {
       const [x, z] = this.at(bearing, gap);
-      return [x, 0.012, z];
+      return [x, WATER_LEVEL, z];
     };
     for (let i = 0; i < steps; i++) {
       const from = sector[0] + (sweep(sector) * i) / steps;
@@ -229,7 +233,7 @@ class LandscapeBuilder {
     const width = line.kind === 'river' ? 0.75 : 0.55;
     const colour = line.kind === 'river' ? this.lighter(0.34) : this.darker(0.14);
     const piece = 0.6;
-    const flat = ([x, z]: Place): Vec3 => [x, 0.014, z];
+    const flat = ([x, z]: Place): Vec3 => [x, ROAD_LEVEL, z];
     for (let i = -14; i < 14; i++) {
       const start = i * piece;
       const a = this.alongLine(bearing, gap, start);
