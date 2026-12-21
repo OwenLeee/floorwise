@@ -77,7 +77,11 @@ function Viewer({ home }: { home: Home }) {
   );
   const leave = useCallback(() => put('room', undefined), [put]);
 
+  /** The viewer stays on the page for a moment after it closes, and going back twice is too far. */
+  const isClosing = useRef(false);
   const close = useCallback(() => {
+    if (isClosing.current) return;
+    isClosing.current = true;
     if (cameFromHome) navigate(-1);
     else navigate(paths.home(home), { replace: true });
   }, [cameFromHome, navigate, home]);
