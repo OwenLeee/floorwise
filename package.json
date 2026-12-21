@@ -40,6 +40,7 @@
     "format": "biome check --write .",
     "typecheck": "tsc",
     "test": "vitest run",
+    "test:browser": "playwright test",
     "size": "node scripts/check-size.mjs",
     "frames": "node scripts/measure-frames.mjs",
     "viewpoints": "node scripts/viewpoints.mjs",
