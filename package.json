@@ -39,6 +39,7 @@
     "lint": "biome ci .",
     "format": "biome check --write .",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "viewpoints": "node scripts/viewpoints.mjs"
   }
 }

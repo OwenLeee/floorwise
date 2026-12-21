@@ -1,0 +1,852 @@
+{
+  "one-room-studio": [
+    {
+      "Main room": {
+        "stand": [
+          2.27,
+          3.66
+        ],
+        "lookAt": [
+          2.77,
+          2.794
+        ],
+        "window": [
+          3.5,
+          0
+        ]
+      },
+      "Kitchen": {
+        "stand": [
+          2.9,
+          1.7
+        ],
+        "lookAt": [
+          0.3,
+          0.6
+        ]
+      },
+      "Bathroom": {
+        "stand": [
+          0.93,
+          2.61
+        ],
+        "lookAt": [
+          0.164,
+          3.253
+        ],
+        "window": [
+          0,
+          3.1
+        ]
+      }
+    }
+  ],
+  "tong-lau": [
+    {
+      "Living room": {
+        "stand": [
+          3.92,
+          3.27
+        ],
+        "lookAt": [
+          3.154,
+          2.627
+        ],
+        "window": [
+          0,
+          1.8
+        ]
+      },
+      "Bedroom": {
+        "stand": [
+          4.74,
+          2.23
+        ],
+        "lookAt": [
+          5.24,
+          1.364
+        ],
+        "window": [
+          5.6,
+          0
+        ]
+      },
+      "Kitchen": {
+        "stand": [
+          7.9,
+          2.3
+        ],
+        "lookAt": [
+          7.2,
+          0.2
+        ]
+      },
+      "Bathroom": {
+        "stand": [
+          8.87,
+          2.1
+        ],
+        "lookAt": [
+          8.95,
+          0.4
+        ]
+      }
+    }
+  ],
+  "tower-one-bedroom": [
+    {
+      "Living room": {
+        "stand": [
+          3.01,
+          3.92
+        ],
+        "lookAt": [
+          2.51,
+          3.054
+        ],
+        "window": [
+          1.7,
+          0
+        ]
+      },
+      "Bedroom": {
+        "stand": [
+          6.15,
+          2.88
+        ],
+        "lookAt": [
+          5.507,
+          2.114
+        ],
+        "window": [
+          4.9,
+          0
+        ]
+      },
+      "Kitchen": {
+        "stand": [
+          1.85,
+          4.6
+        ],
+        "lookAt": [
+          0.1,
+          5.6
+        ]
+      },
+      "Bathroom": {
+        "stand": [
+          4.81,
+          3.61
+        ],
+        "lookAt": [
+          5.453,
+          4.376
+        ],
+        "window": [
+          6.4,
+          4.5
+        ]
+      }
+    }
+  ],
+  "tower-two-bedroom": [
+    {
+      "Living room": {
+        "stand": [
+          3.53,
+          3.66
+        ],
+        "lookAt": [
+          2.887,
+          2.894
+        ],
+        "window": [
+          1.8,
+          0
+        ]
+      },
+      "Main bedroom": {
+        "stand": [
+          4.34,
+          2.23
+        ],
+        "lookAt": [
+          5.106,
+          1.587
+        ],
+        "window": [
+          5.55,
+          0
+        ]
+      },
+      "Second bedroom": {
+        "stand": [
+          4.34,
+          4.38
+        ],
+        "lookAt": [
+          5.106,
+          5.023
+        ],
+        "window": [
+          5.35,
+          6.2
+        ]
+      },
+      "Kitchen": {
+        "stand": [
+          1.97,
+          4.41
+        ],
+        "lookAt": [
+          1.104,
+          4.91
+        ],
+        "window": [
+          0,
+          5.2
+        ]
+      },
+      "Bathroom": {
+        "stand": [
+          5.91,
+          3.01
+        ],
+        "lookAt": [
+          6.776,
+          3.51
+        ],
+        "window": [
+          7.2,
+          3.3
+        ]
+      }
+    }
+  ],
+  "estate-three-bedroom": [
+    {
+      "Living room": {
+        "stand": [
+          3.79,
+          4.05
+        ],
+        "lookAt": [
+          3.147,
+          3.284
+        ],
+        "window": [
+          2,
+          0
+        ]
+      },
+      "Main bedroom": {
+        "stand": [
+          6.34,
+          4.34
+        ],
+        "lookAt": [
+          6.983,
+          5.106
+        ],
+        "window": [
+          8.8,
+          5.7
+        ]
+      },
+      "Second bedroom": {
+        "stand": [
+          8.47,
+          2.49
+        ],
+        "lookAt": [
+          7.97,
+          1.624
+        ],
+        "window": [
+          7.65,
+          0
+        ]
+      },
+      "Third bedroom": {
+        "stand": [
+          4.61,
+          2.49
+        ],
+        "lookAt": [
+          5.11,
+          1.624
+        ],
+        "window": [
+          5.35,
+          0
+        ]
+      },
+      "Kitchen": {
+        "stand": [
+          2.23,
+          5.04
+        ],
+        "lookAt": [
+          1.364,
+          5.54
+        ],
+        "window": [
+          0,
+          5.8
+        ]
+      },
+      "Bathroom": {
+        "stand": [
+          5.39,
+          4.21
+        ],
+        "lookAt": [
+          4.89,
+          5.076
+        ],
+        "window": [
+          5,
+          7.2
+        ]
+      }
+    }
+  ],
+  "village-house-floor": [
+    {
+      "Living room": {
+        "stand": [
+          5.35,
+          3.44
+        ],
+        "lookAt": [
+          4.584,
+          4.083
+        ],
+        "window": [
+          1.8,
+          7.56
+        ]
+      },
+      "Main bedroom": {
+        "stand": [
+          0.28,
+          2.49
+        ],
+        "lookAt": [
+          0.923,
+          1.724
+        ],
+        "window": [
+          1.6,
+          0
+        ]
+      },
+      "Second bedroom": {
+        "stand": [
+          8.31,
+          2.49
+        ],
+        "lookAt": [
+          7.667,
+          1.724
+        ],
+        "window": [
+          6.8,
+          0
+        ]
+      },
+      "Kitchen": {
+        "stand": [
+          5.9,
+          3.4
+        ],
+        "lookAt": [
+          8,
+          7
+        ]
+      },
+      "Bathroom": {
+        "stand": [
+          4.88,
+          2.36
+        ],
+        "lookAt": [
+          4.38,
+          1.494
+        ],
+        "window": [
+          4.3,
+          0
+        ]
+      }
+    }
+  ],
+  "condo-studio": [
+    {
+      "Living and sleeping": {
+        "stand": [
+          4.83,
+          4.57
+        ],
+        "lookAt": [
+          4.33,
+          3.704
+        ],
+        "window": [
+          4.1,
+          0
+        ]
+      },
+      "Kitchen": {
+        "stand": [
+          2.88,
+          5.18
+        ],
+        "lookAt": [
+          2.237,
+          5.946
+        ]
+      },
+      "Bathroom": {
+        "stand": [
+          3.78,
+          6.29
+        ],
+        "lookAt": [
+          4.546,
+          6.933
+        ]
+      }
+    }
+  ],
+  "condo-one-bedroom-den": [
+    {
+      "Living room": {
+        "stand": [
+          3.79,
+          3.92
+        ],
+        "lookAt": [
+          3.024,
+          3.277
+        ],
+        "window": [
+          1.8,
+          0
+        ]
+      },
+      "Bedroom": {
+        "stand": [
+          4.87,
+          3.14
+        ],
+        "lookAt": [
+          5.513,
+          2.374
+        ],
+        "window": [
+          5.9,
+          0
+        ]
+      },
+      "Kitchen": {
+        "stand": [
+          3.92,
+          6.89
+        ],
+        "lookAt": [
+          2.935,
+          6.716
+        ],
+        "window": [
+          0,
+          6.25
+        ]
+      },
+      "Den": {
+        "stand": [
+          5.41,
+          8.09
+        ],
+        "lookAt": [
+          6.276,
+          7.59
+        ]
+      },
+      "Bathroom": {
+        "stand": [
+          5.41,
+          6.55
+        ],
+        "lookAt": [
+          6.276,
+          6.05
+        ],
+        "window": [
+          7.6,
+          5.95
+        ]
+      }
+    }
+  ],
+  "condo-two-bedroom": [
+    {
+      "Living and dining": {
+        "stand": [
+          4.44,
+          4.31
+        ],
+        "lookAt": [
+          3.674,
+          3.667
+        ],
+        "window": [
+          2.2,
+          0
+        ]
+      },
+      "Kitchen": {
+        "stand": [
+          3.92,
+          5.01
+        ],
+        "lookAt": [
+          3.154,
+          5.653
+        ],
+        "window": [
+          0,
+          6.2
+        ]
+      },
+      "Main bedroom": {
+        "stand": [
+          8.93,
+          3.53
+        ],
+        "lookAt": [
+          8.287,
+          2.764
+        ],
+        "window": [
+          7.35,
+          0
+        ]
+      },
+      "Second bedroom": {
+        "stand": [
+          7.74,
+          5.48
+        ],
+        "lookAt": [
+          8.506,
+          6.123
+        ],
+        "window": [
+          11,
+          6.95
+        ]
+      },
+      "Ensuite": {
+        "stand": [
+          10.72,
+          2.62
+        ],
+        "lookAt": [
+          10.22,
+          1.754
+        ],
+        "window": [
+          10.25,
+          0
+        ]
+      },
+      "Bathroom": {
+        "stand": [
+          5.68,
+          7.07
+        ],
+        "lookAt": [
+          6.446,
+          7.713
+        ]
+      }
+    }
+  ],
+  "warehouse-loft": [
+    {
+      "Living room": {
+        "stand": [
+          3.4,
+          4.83
+        ],
+        "lookAt": [
+          3.226,
+          3.845
+        ],
+        "window": [
+          1.65,
+          0
+        ]
+      },
+      "Kitchen": {
+        "stand": [
+          3.66,
+          5.61
+        ],
+        "lookAt": [
+          2.894,
+          6.253
+        ],
+        "window": [
+          0,
+          6.7
+        ]
+      },
+      "Bathroom and laundry": {
+        "stand": [
+          4.28,
+          7.67
+        ],
+        "lookAt": [
+          5.22,
+          8.012
+        ]
+      }
+    },
+    {
+      "Loft bedroom": {
+        "stand": [
+          3.53,
+          9.12
+        ],
+        "lookAt": [
+          2.887,
+          8.354
+        ],
+        "window": [
+          0,
+          7
+        ]
+      }
+    }
+  ],
+  "townhouse": [
+    {
+      "Living room": {
+        "stand": [
+          4.83,
+          3.79
+        ],
+        "lookAt": [
+          3.964,
+          3.29
+        ],
+        "window": [
+          2.05,
+          0
+        ]
+      },
+      "Kitchen": {
+        "stand": [
+          4.05,
+          7.34
+        ],
+        "lookAt": [
+          3.184,
+          6.84
+        ]
+      },
+      "Dining": {
+        "stand": [
+          0.28,
+          8.08
+        ],
+        "lookAt": [
+          1.046,
+          8.723
+        ],
+        "window": [
+          1.85,
+          10.4
+        ]
+      },
+      "Powder room": {
+        "stand": [
+          3.88,
+          9.27
+        ],
+        "lookAt": [
+          4.646,
+          9.913
+        ],
+        "window": [
+          4.65,
+          10.4
+        ]
+      }
+    },
+    {
+      "Main bedroom": {
+        "stand": [
+          0.28,
+          2.88
+        ],
+        "lookAt": [
+          1.046,
+          2.237
+        ],
+        "window": [
+          1.95,
+          0
+        ]
+      },
+      "Second bedroom": {
+        "stand": [
+          2.49,
+          7.84
+        ],
+        "lookAt": [
+          1.99,
+          8.706
+        ],
+        "window": [
+          1.4,
+          10.4
+        ]
+      },
+      "Third bedroom": {
+        "stand": [
+          3.34,
+          7.58
+        ],
+        "lookAt": [
+          3.84,
+          8.446
+        ],
+        "window": [
+          4.2,
+          10.4
+        ]
+      },
+      "Ensuite": {
+        "stand": [
+          3.98,
+          2.04
+        ],
+        "lookAt": [
+          4.92,
+          2.382
+        ]
+      },
+      "Bathroom": {
+        "stand": [
+          2.23,
+          4.88
+        ],
+        "lookAt": [
+          1.29,
+          4.538
+        ]
+      }
+    }
+  ],
+  "house-main-floor": [
+    {
+      "Living room": {
+        "stand": [
+          4.44,
+          4.31
+        ],
+        "lookAt": [
+          3.674,
+          3.667
+        ],
+        "window": [
+          1.85,
+          0
+        ]
+      },
+      "Kitchen and dining": {
+        "stand": [
+          4.7,
+          4.88
+        ],
+        "lookAt": [
+          3.934,
+          5.523
+        ],
+        "window": [
+          2.25,
+          9.6
+        ]
+      },
+      "Main bedroom": {
+        "stand": [
+          9.49,
+          5.61
+        ],
+        "lookAt": [
+          8.99,
+          6.476
+        ],
+        "window": [
+          8.4,
+          9.6
+        ]
+      },
+      "Second bedroom": {
+        "stand": [
+          7.75,
+          3.53
+        ],
+        "lookAt": [
+          7.25,
+          2.664
+        ],
+        "window": [
+          6.7,
+          0
+        ]
+      },
+      "Third bedroom": {
+        "stand": [
+          8.97,
+          3.66
+        ],
+        "lookAt": [
+          9.47,
+          2.794
+        ],
+        "window": [
+          10,
+          0
+        ]
+      },
+      "Bathroom": {
+        "stand": [
+          6.58,
+          5.61
+        ],
+        "lookAt": [
+          6.08,
+          6.476
+        ]
+      },
+      "Ensuite": {
+        "stand": [
+          10.18,
+          7.57
+        ],
+        "lookAt": [
+          10.946,
+          8.213
+        ],
+        "window": [
+          11.6,
+          8.1
+        ]
+      }
+    }
+  ]
+}
