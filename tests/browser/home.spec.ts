@@ -121,17 +121,17 @@ test('viewer: closing a room picture goes back to the home', async ({ page }) =>
   await expect(page).toHaveURL('/');
 });
 
-test('viewer: a second Escape while it closes does not leave the home', async ({ page }) => {
+test('viewer: more presses of Escape while it closes do not leave the home', async ({ page }) => {
   await page.goto('/homes/hong-kong');
   await page.locator('a[data-home="slipway-court"]').click();
   await page.getByRole('link', { name: 'Open full screen' }).click();
   await expect(page.getByRole('link', { name: 'Close' })).toBeVisible();
-  await page.evaluate(() => {
-    const pressEscape = () =>
+  // Closing takes a moment, and where in it the second press falls is up to the visitor.
+  await page.evaluate(async () => {
+    for (const end = performance.now() + 500; performance.now() < end; ) {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    // The address has gone back by now, but the viewer is still on the page.
-    window.addEventListener('popstate', pressEscape, { once: true });
-    pressEscape();
+      await new Promise((resolve) => setTimeout(resolve, 2));
+    }
   });
   await expect(page.getByRole('region', { name: 'Facts and rooms' })).toBeVisible();
   await page.goBack();
