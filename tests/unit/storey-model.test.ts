@@ -51,4 +51,40 @@ describe.each(homes)('the flat plan of $name', (home) => {
       }
     });
   });
+
+  it('keeps the doors of a lower storey under the floor above', () => {
+    home.plan.storeys.slice(1).forEach((storey, i) => {
+      const upper = new StoreyModel(home, storey, i + 1, false);
+      const lowerStorey = home.plan.storeys[i];
+      if (!lowerStorey) return;
+      const lower = new StoreyModel(home, lowerStorey, i, false);
+      upper.poseFromAbove(0, 0);
+      lower.poseFromAbove(0, -1);
+      upper.root.updateMatrixWorld(true);
+      lower.root.updateMatrixWorld(true);
+      const floor = shown(upper.root).filter((part) => (part as Mesh).isMesh);
+      const doors = lowerStorey.walls.flatMap((wall) =>
+        wallParts(wall).openings.filter(({ kind }) => kind === 'door'),
+      );
+      expect(doors.length).toBeGreaterThan(0);
+      for (const { ajar } of doors) {
+        const [x, z] = ajar;
+        const line = Math.max(
+          ...shown(lower.root)
+            .filter((part) => (part as LineSegments).isLineSegments)
+            .flatMap((part) => {
+              const { position } = (part as LineSegments).geometry.attributes;
+              if (!position) return [];
+              return Array.from({ length: position.count }, (_, n) =>
+                part.localToWorld(new Vector3().fromBufferAttribute(position, n)),
+              );
+            })
+            .filter((point) => Math.hypot(point.x - x, point.z - z) < 0.01)
+            .map((point) => point.y),
+        );
+        const hits = new Raycaster(new Vector3(x, 5, z), DOWN).intersectObjects(floor, false);
+        expect((hits[0]?.point.y ?? line) - line, `door at ${ajar}`).toBeGreaterThan(0.005);
+      }
+    });
+  });
 });

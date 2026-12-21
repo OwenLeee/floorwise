@@ -31,8 +31,11 @@ const CEILING = 2.75;
 const LINE_HEIGHT = 0.95;
 /** How tall the walls stand when the lever is all the way down. Zero would flicker. */
 export const FLAT = 0.03;
-/** Puts door swings above the flattened doors. On the floor, they would be lost in it. */
-const SWING_LIFT = 0.07;
+/**
+ * Puts door swings above the flattened doors. On the floor, they would be lost in it. Any higher
+ * and they would come through the floor of the storey above.
+ */
+const SWING_LIFT = 0.04;
 
 type Vec3 = readonly [number, number, number];
 
