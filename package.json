@@ -38,6 +38,7 @@
     "preview": "vite preview --port 4173 --strictPort",
     "lint": "biome ci .",
     "format": "biome check --write .",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "vitest run"
   }
 }
