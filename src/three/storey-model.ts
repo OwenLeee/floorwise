@@ -118,6 +118,7 @@ const cornersOf = ({ x, y, width, depth }: Rect) =>
 export class StoreyModel {
   readonly root = new Group();
   private readonly lowWalls = new Group();
+  private readonly cut = new Group();
   private readonly highWalls = new Group();
   private readonly furniture = new Group();
   private readonly planLines = new Group();
@@ -131,11 +132,14 @@ export class StoreyModel {
     opacity: 0.55,
   });
   private readonly glassMaterial: MeshBasicMaterial;
+  /** What everything solid is made of. */
+  private readonly solidMaterials: readonly Material[];
   /** Materials that glow a little in the evening, with their full strength. */
   private readonly warmed: [MeshLambertMaterial, number][] = [];
 
   private readonly walls = new Solid();
   private readonly cutLine = new Solid();
+  private readonly railTops = new Solid();
   private readonly glass = new Solid();
   private readonly upper = new Solid();
   private readonly openDoor = new Solid();
@@ -164,6 +168,7 @@ export class StoreyModel {
       pale: this.lit(blend(paint, WHITE, 0.62)),
       glass: this.glassMaterial,
     };
+    this.solidMaterials = [materials.card, materials.fabric, materials.dark, materials.pale];
 
     this.addFloors(materials);
     for (const wall of storey.walls) this.addWall(wall);
@@ -171,9 +176,12 @@ export class StoreyModel {
     this.addFurniture(materials);
 
     const flat = { cast: false, receive: false };
+    const ink = new MeshBasicMaterial({ color: INK });
+    this.cut.add(this.cutLine.toMesh(ink, flat));
     this.lowWalls.add(
       this.walls.toMesh(materials.card),
-      this.cutLine.toMesh(new MeshBasicMaterial({ color: INK }), flat),
+      this.cut,
+      this.railTops.toMesh(ink, flat),
       this.glass.toMesh(this.glassMaterial, flat),
     );
     this.highWalls.add(this.upper.toMesh(materials.card, { cast: false }));
@@ -278,7 +286,7 @@ export class StoreyModel {
 
   private addRailing({ x, y, width, depth }: Rect, base: number, height: number): void {
     this.glass.box(x, base, y, width, height, depth);
-    this.walls.box(x - 0.01, 1, y - 0.01, width + 0.02, 0.05, depth + 0.02, this.cutLine);
+    this.walls.box(x - 0.01, 1, y - 0.01, width + 0.02, 0.05, depth + 0.02, this.railTops);
   }
 
   private addWindow(wall: Wall, opening: PlacedOpening): void {
@@ -455,7 +463,13 @@ export class StoreyModel {
     }
     this.doorSwings.position.y = lerp(SWING_LIFT, 0, amount);
     this.doorSwings.visible = true;
-    this.highWalls.visible = level < 0;
+    this.showHighWalls(level < 0);
+    // Straight from above, the sides of things are a hair wide, and a graphics card can place them
+    // too near and draw them through whatever is on top. This moves only such steep faces back.
+    for (const material of this.solidMaterials) {
+      material.polygonOffset = raised === 0;
+      material.polygonOffsetFactor = 2;
+    }
     this.planLines.visible = true;
     this.frontDoorLeaf.visible = true;
     this.insideOnly.visible = false;
@@ -472,7 +486,7 @@ export class StoreyModel {
     this.lowWalls.scale.y = 1;
     this.furniture.scale.y = 1;
     this.highWalls.scale.y = 1;
-    this.highWalls.visible = true;
+    this.showHighWalls(true);
     this.insideOnly.visible = true;
     this.planLines.visible = false;
     this.doorSwings.visible = false;
@@ -484,6 +498,12 @@ export class StoreyModel {
 
   showFurniture(visible: boolean): void {
     this.furniture.visible = visible;
+  }
+
+  /** Where the walls carry on, there is no cut, and its ink would show through the join. */
+  private showHighWalls(visible: boolean): void {
+    this.highWalls.visible = visible;
+    this.cut.visible = !visible;
   }
 
   private setWarmth(amount: number): void {

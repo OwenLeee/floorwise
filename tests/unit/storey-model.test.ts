@@ -1,8 +1,17 @@
-import { type LineSegments, type Mesh, type Object3D, Raycaster, Vector3 } from 'three';
+import {
+  Color,
+  type LineSegments,
+  type Mesh,
+  MeshBasicMaterial,
+  type Object3D,
+  Raycaster,
+  Vector3,
+} from 'three';
 import { describe, expect, it } from 'vitest';
 import { homes } from '../../src/data/homes';
 import { wallParts } from '../../src/geometry/walls';
-import { StoreyModel } from '../../src/three/storey-model';
+import { INK } from '../../src/three/colour';
+import { CUT_HEIGHT, StoreyModel } from '../../src/three/storey-model';
 
 const DOWN = new Vector3(0, -1, 0);
 
@@ -49,6 +58,30 @@ describe.each(homes)('the flat plan of $name', (home) => {
           expect(line - top, `door at ${hinge}`).toBeGreaterThan(0.005);
         }
       }
+    });
+  });
+
+  it('has no ink inside walls that carry on to the ceiling', () => {
+    home.plan.storeys.forEach((storey, index) => {
+      const model = new StoreyModel(home, storey, index, false);
+      const inkAtCut = () => {
+        model.root.updateMatrixWorld(true);
+        return shown(model.root).filter((part) => {
+          const { isMesh, material, geometry } = part as Mesh;
+          if (!isMesh || !(material instanceof MeshBasicMaterial)) return false;
+          geometry.computeBoundingBox();
+          return (
+            material.color.equals(new Color(INK)) &&
+            Math.abs((geometry.boundingBox?.max.y ?? 0) - CUT_HEIGHT) < 0.001
+          );
+        }).length;
+      };
+      model.poseFromAbove(1, 0);
+      expect(inkAtCut(), 'on show').toBe(1);
+      model.poseFromAbove(1, -1);
+      expect(inkAtCut(), 'under another storey').toBe(0);
+      model.poseFromInside(0);
+      expect(inkAtCut(), 'from inside').toBe(0);
     });
   });
 
