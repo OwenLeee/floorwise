@@ -98,6 +98,46 @@ test('viewer: closing goes back, and does not leave the viewer behind', async ({
   await expect(page).toHaveURL('/homes/hong-kong');
 });
 
+test('viewer: closing a room picture goes back to the home', async ({ page }) => {
+  await page.goto('/homes/hong-kong');
+  await page.locator('a[data-home="slipway-court"]').click();
+  await page
+    .getByRole('region', { name: 'Pictures of the rooms' })
+    .getByRole('link')
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/homes\/slipway-court\/plan\?room=/);
+  await page.getByRole('link', { name: 'Close' }).click();
+  await expect(page).toHaveURL('/homes/slipway-court');
+  await page.goBack();
+  await expect(page).toHaveURL('/homes/hong-kong');
+
+  // From the front page there is no home to go back to, so closing leads there.
+  await page.goto('/');
+  await page.getByRole('region', { name: 'Three rooms' }).getByRole('link').first().click();
+  await page.getByRole('link', { name: 'Close' }).click();
+  await expect(page).toHaveURL('/homes/slipway-court');
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+});
+
+test('viewer: a second Escape while it closes does not leave the home', async ({ page }) => {
+  await page.goto('/homes/hong-kong');
+  await page.locator('a[data-home="slipway-court"]').click();
+  await page.getByRole('link', { name: 'Open full screen' }).click();
+  await expect(page.getByRole('link', { name: 'Close' })).toBeVisible();
+  await page.evaluate(() => {
+    const pressEscape = () =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    // The address has gone back by now, but the viewer is still on the page.
+    window.addEventListener('popstate', pressEscape, { once: true });
+    pressEscape();
+  });
+  await expect(page.getByRole('region', { name: 'Facts and rooms' })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL('/homes/hong-kong');
+});
+
 test('says which end the lever is at', async ({ page }) => {
   await page.goto('/homes/slipway-court/plan');
   await expect(readyStage(page)).toBeVisible();

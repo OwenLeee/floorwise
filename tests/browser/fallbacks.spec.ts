@@ -194,12 +194,49 @@ test('a page whose code is gone reloads once, then says so', async ({ page }) =>
   await expect(page.locator('a[data-home]')).toHaveCount(12);
 });
 
+for (const [name, address] of [
+  ['HomeDetail', '/homes/slipway-court'],
+  ['PlanViewer', '/homes/slipway-court/plan'],
+  ['NotFound', '/nowhere'],
+] as const) {
+  test(`the code of ${name} also gets one reload when it is gone`, async ({ page }) => {
+    let loads = 0;
+    page.on('request', (request) => {
+      if (request.isNavigationRequest()) loads += 1;
+    });
+    await page.route(new RegExp(`/assets/${name}-.*\\.js$`), (route) =>
+      route.fulfill({ status: 404, contentType: 'text/html', body: '<!doctype html>' }),
+    );
+    // The reload can come before the page has finished loading.
+    await page.goto(address, { waitUntil: 'commit' });
+    await expect(page.getByRole('heading', { name: 'Something went wrong' })).toBeVisible();
+    expect(loads).toBe(2);
+  });
+}
+
+test('the error page goes away when the address changes', async ({ page }) => {
+  await page.goto('/');
+  // After a reload the site does not try another, so the error page comes without a fresh start.
+  await page.reload();
+  await page.route(/\/assets\/Results-.*\.js$/, (route) => route.abort());
+  await page.getByRole('link', { name: /^Browse/ }).click();
+  const message = page.getByRole('heading', { name: 'Something went wrong' });
+  await expect(message).toBeVisible();
+  const sameDocument = await page.evaluateHandle(() => document);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: /^Twelve homes/ })).toBeVisible();
+  await expect(message).toHaveCount(0);
+  expect(await sameDocument.evaluate((old) => old === document)).toBe(true);
+});
+
 test('no WebGL: every page still gives the plans and the facts', async ({ page }) => {
   await withoutWebGL(page);
   await page.goto('/');
   await expect(stage(page)).toHaveAttribute('data-stage', 'unavailable');
   await expect(stage(page).locator('svg[data-plan]')).toBeVisible();
   await expect(page.getByRole('slider')).toHaveCount(0);
+  await expect(page.getByText('Slide the walls up')).toHaveCount(0);
+  await expect(page.getByText('This browser cannot show the 3D models')).toBeVisible();
 
   await page.goto('/homes/hong-kong?view=models');
   await expect(page.locator('[data-picture="plan"] svg[data-plan]').first()).toBeVisible();
