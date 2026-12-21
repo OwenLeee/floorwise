@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { findHome, homes } from '../../src/data/homes';
 import { casement, door, inside, item, outside } from '../../src/data/plans/builders';
 import type { FurnitureKind, Home, Side } from '../../src/data/types';
+import saved from '../../src/data/viewpoints.json';
 import { furnitureBoxes } from '../../src/geometry/furniture';
 import {
   formatBedrooms,
@@ -12,6 +13,7 @@ import {
   homeArea,
   roomArea,
 } from '../../src/geometry/measure';
+import { findRoom, roomsToPicture, slugify } from '../../src/geometry/rooms';
 import { wallParts } from '../../src/geometry/walls';
 import { compassName, inSector, sweep } from '../../src/geometry/windows';
 
@@ -88,6 +90,25 @@ describe('sizes', () => {
     expect(formatLength(home('slipway-court'), 6.25)).toBe('6.3 m');
     expect(formatLength(home('blue-heron-row'), 3.048)).toBe('10′0″');
     expect([0, 1, 3].map(formatBedrooms)).toEqual(['Studio', '1 bedroom', '3 bedrooms']);
+  });
+});
+
+describe('rooms', () => {
+  it('makes a tidy address', () => {
+    expect(slugify('Bathroom and laundry')).toBe('bathroom-and-laundry');
+  });
+  it('finds a room by its address and ignores anything else', () => {
+    expect(findRoom(home('slipway-court'), 'main-bedroom')?.name).toBe('Main bedroom');
+    expect(findRoom(home('slipway-court'), 'ballroom')).toBeUndefined();
+    expect(findRoom(home('slipway-court'), null)).toBeUndefined();
+  });
+  it('has a living room or bedroom for the first picture of every home', () => {
+    for (const each of homes) {
+      expect(['living', 'sleeping']).toContain(roomsToPicture(each)[0]?.use);
+    }
+  });
+  it('has a saved place to stand for every plan', () => {
+    expect(Object.keys(saved).sort()).toEqual(homes.map(({ plan }) => plan.id).sort());
   });
 });
 
