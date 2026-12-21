@@ -125,39 +125,56 @@ test('3D: comes back after the browser takes the graphics memory away', async ({
   await expect(readyStage(page).getByRole('button', { name: /^Living room/ })).toBeVisible();
 });
 
-test('3D: no picture is blank, even after the graphics memory went away', async ({ page }) => {
-  await watchContexts(page);
-  // From now on, the spare canvas that makes the pictures loses its memory once.
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.toBlob;
-    let isFirst = true;
-    HTMLCanvasElement.prototype.toBlob = function (this: HTMLCanvasElement, ...args) {
-      if (isFirst) {
-        isFirst = false;
+for (const [when, comesBack] of [
+  ['goes away', false],
+  ['goes away and comes back before the picture is ready', true],
+] as const) {
+  test(`3D: no picture is blank when the graphics memory ${when}`, async ({ page }) => {
+    await watchContexts(page);
+    // The spare canvas that makes the pictures loses its memory once, just before the first one.
+    await page.addInitScript((comesBack) => {
+      const original = HTMLCanvasElement.prototype.toBlob;
+      let isFirst = true;
+      HTMLCanvasElement.prototype.toBlob = function (this: HTMLCanvasElement, done, ...args) {
         const context = window.contexts.find((each) => each.canvas === this);
-        context?.getExtension('WEBGL_lose_context')?.loseContext();
-      }
-      return Reflect.apply(original, this, args);
-    };
+        const extension = isFirst && context?.getExtension('WEBGL_lose_context');
+        isFirst = false;
+        if (!extension) return original.call(this, done, ...args);
+        const wait = () => new Promise((resolve) => setTimeout(resolve, 200));
+        const lost = new Promise((resolve) => this.addEventListener('webglcontextlost', resolve));
+        extension.loseContext();
+        const slowly: BlobCallback = async (picture) => {
+          await lost;
+          await wait();
+          extension.restoreContext();
+          await wait();
+          done(picture);
+        };
+        original.call(this, comesBack ? slowly : done, ...args);
+      };
+    }, comesBack);
+    await page.goto('/homes/vancouver?view=models');
+    const pictures = page.locator('[data-picture="drawn"] img');
+    await expect.poll(() => pictures.count()).toBeGreaterThan(1);
+    const colours = await pictures.evaluateAll((images) =>
+      Promise.all(
+        (images as HTMLImageElement[]).map(async (image) => {
+          // An image that is still loading draws nothing, which would look like a blank picture.
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 40;
+          const context = canvas.getContext('2d');
+          context?.drawImage(image, 0, 0, 40, 40);
+          const { data = [] } = context?.getImageData(0, 0, 40, 40) ?? {};
+          const found = new Set<string>();
+          for (let i = 0; i < data.length; i += 4) found.add([...data.slice(i, i + 4)].join());
+          return found.size;
+        }),
+      ),
+    );
+    for (const count of colours) expect(count).toBeGreaterThan(20);
   });
-  await page.goto('/homes/vancouver?view=models');
-  const pictures = page.locator('[data-picture="drawn"] img');
-  await expect(pictures.first()).toBeVisible();
-  await expect.poll(() => pictures.count()).toBeGreaterThan(1);
-  const colours = await pictures.evaluateAll((images) =>
-    images.map((image) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 40;
-      const context = canvas.getContext('2d');
-      context?.drawImage(image as HTMLImageElement, 0, 0, 40, 40);
-      const { data = [] } = context?.getImageData(0, 0, 40, 40) ?? {};
-      const found = new Set<string>();
-      for (let i = 0; i < data.length; i += 4) found.add([...data.slice(i, i + 4)].join());
-      return found.size;
-    }),
-  );
-  for (const count of colours) expect(count).toBeGreaterThan(20);
-});
+}
 
 test('a page whose code is gone reloads once, then says so', async ({ page }) => {
   await page.goto('/');

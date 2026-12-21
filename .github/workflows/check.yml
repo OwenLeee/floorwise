@@ -55,6 +55,9 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
       - run: xvfb-run -a npm run test:browser -- --project=${{ matrix.browser }} --project=${{ matrix.browser }}-phone
+      - name: Lose the graphics memory forty times over
+        if: matrix.browser == 'webkit' && !cancelled()
+        run: xvfb-run -a npm run test:browser -- --project=webkit --project=webkit-phone --grep "no picture is blank" --repeat-each=20
       - name: Save pictures of the main screens
         if: matrix.browser == 'chromium' && !cancelled()
         run: npm run pictures
