@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { casement, door, inside, outside } from '../../src/data/plans/builders';
+import { homes } from '../../src/data/homes';
+import { casement, door, inside, item, outside } from '../../src/data/plans/builders';
+import type { FurnitureKind, Side } from '../../src/data/types';
+import { furnitureBoxes } from '../../src/geometry/furniture';
 import { wallParts } from '../../src/geometry/walls';
 import { compassName, inSector, sweep } from '../../src/geometry/windows';
 
@@ -45,5 +48,28 @@ describe('compass', () => {
     expect(inSector([350, 20], 5)).toBe(true);
     expect(inSector([-10, 20], 355)).toBe(true);
     expect(inSector([350, 20], 30)).toBe(false);
+  });
+});
+
+describe('furniture', () => {
+  const kinds = new Set(
+    homes.flatMap(({ plan }) =>
+      plan.storeys.flatMap(({ furniture }) => furniture.map(({ kind }) => kind)),
+    ),
+  );
+  const sides: Side[] = ['north', 'east', 'south', 'west'];
+  it.each([...kinds])('%s stays inside its rectangle, whichever way it faces', (kind) => {
+    for (const back of sides) {
+      const piece = item(kind as FurnitureKind, 2, 3, 1.4, 1.1, back);
+      for (const box of furnitureBoxes(piece)) {
+        expect(box.width).toBeGreaterThan(0);
+        expect(box.depth).toBeGreaterThan(0);
+        // The door of a washing machine stands out by a centimetre or so.
+        expect(box.x).toBeGreaterThanOrEqual(2 - 0.02);
+        expect(box.z).toBeGreaterThanOrEqual(3 - 0.02);
+        expect(box.x + box.width).toBeLessThanOrEqual(3.4 + 0.02);
+        expect(box.z + box.depth).toBeLessThanOrEqual(4.1 + 0.02);
+      }
+    }
   });
 });
