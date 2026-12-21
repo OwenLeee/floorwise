@@ -1,0 +1,272 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: Archivo;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2");
+}
+
+@theme {
+  --font-sans: Archivo, ui-sans-serif, system-ui, sans-serif;
+
+  --color-*: initial;
+  --color-ink: #17193b;
+  --color-ink-lifted: #2c2f63;
+  --color-soft: #4b4e70;
+  --color-line: #cfd2df;
+  --color-wash: #eef0f6;
+  --color-paper: #ffffff;
+  --color-moonlight: #d9dbee;
+
+  --radius-*: initial;
+
+  /* Below 721px is a phone. */
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 721px;
+  --breakpoint-laptop: 1001px;
+  --breakpoint-wide: 1181px;
+
+  --spacing-page: clamp(20px, 3.4vw, 48px);
+  --spacing-section: clamp(56px, 8vw, 112px);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Looked up where they are used: a home's paint, and the ground the page header stands on. */
+@theme inline {
+  --color-paint: var(--paint);
+  --color-ground: var(--ground);
+}
+
+:root {
+  --paint: #f57f50;
+  --ground: #ffffff;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 70px;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    accent-color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus, var(--color-ink));
+    outline-offset: 3px;
+  }
+  button,
+  select,
+  label:has(input) {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      /* biome-ignore lint/complexity/noImportantStyles: a visitor's own setting beats every style here */
+      transition: none !important;
+      /* biome-ignore lint/complexity/noImportantStyles: a visitor's own setting beats every style here */
+      animation: none !important;
+    }
+  }
+}
+
+/* Lettering for names and headings, like the painted names on housing blocks. */
+@utility wide {
+  font-stretch: 125%;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+@utility ink-frame {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+
+/* A focus ring inside a picture. Dark, light, dark: one of them shows on any picture. */
+@utility picture-ring {
+  box-shadow:
+    inset 0 0 0 3px var(--color-ink),
+    inset 0 0 0 6px #fff,
+    inset 0 0 0 9px var(--color-ink);
+}
+
+@utility scale-lineup {
+  --px: clamp(13px, 1.32vw, 21px);
+  @media (width < 721px) {
+    --px: 14px;
+  }
+}
+@utility scale-tiles {
+  --px: 19px;
+}
+@utility scale-beside {
+  --px: clamp(20px, 2.7vw, 36px);
+  @media (width < 721px) {
+    --px: 17px;
+  }
+}
+
+@layer components {
+  /* A plan at true scale: --px is the number of screen pixels in a metre. */
+  .plan {
+    display: block;
+    width: calc(var(--px) * var(--plan-w));
+    height: calc(var(--px) * var(--plan-d));
+    max-width: none;
+    overflow: visible;
+  }
+  .scale-bar {
+    width: calc(var(--px) * 5);
+    height: 8px;
+    border: 2px solid var(--color-ink);
+    border-top: 0;
+    margin-bottom: 4px;
+  }
+
+  /*
+   * The lower edge of the header is a wall in plan, and the page you are on is the open door in it.
+   * ::before clears the doorway and ::after is the door leaf.
+   */
+  .wall {
+    position: relative;
+  }
+  .wall::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 6px;
+    background: var(--color-ink);
+  }
+  .doorway {
+    position: relative;
+  }
+  .doorway::before,
+  .doorway::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 48px;
+    height: 6px;
+  }
+  .doorway::before {
+    background: var(--ground);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition:
+      transform 0.25s var(--ease-settle),
+      background-color 0.5s;
+  }
+  .doorway::after {
+    background: var(--color-ink);
+    transform-origin: 3px 3px;
+    transition: transform 0.35s var(--ease-settle);
+  }
+  .doorway:is(:hover, [aria-current], [aria-expanded="true"])::before {
+    transform: none;
+  }
+  .doorway:hover::after {
+    transform: rotate(-24deg);
+  }
+  .doorway:is([aria-current], [aria-expanded="true"])::after {
+    transform: rotate(-90deg);
+  }
+  .doorway:focus-visible {
+    outline-offset: -5px;
+  }
+
+  /* The lever between plan and model. */
+  .lever-track {
+    appearance: none;
+    height: 44px;
+    margin: 0;
+    cursor: grab;
+    background: linear-gradient(currentColor, currentColor) center / 100% 4px no-repeat;
+  }
+  .lever-track::-webkit-slider-thumb {
+    appearance: none;
+    width: 26px;
+    height: 40px;
+    background: #fff;
+    border: 3px solid var(--color-ink);
+    border-radius: 0;
+  }
+  .lever-track::-moz-range-thumb {
+    width: 20px;
+    height: 34px;
+    background: #fff;
+    border: 3px solid var(--color-ink);
+    border-radius: 0;
+  }
+
+  /* Selects that read as part of a sentence. */
+  .sentence-select {
+    appearance: none;
+    field-sizing: content;
+    max-width: 100%;
+    padding: 2px 30px 2px 6px;
+    border-bottom: 3px solid var(--color-ink);
+    border-radius: 0;
+    background: var(--color-wash) url("./chevron.svg") right 9px center no-repeat;
+    font-weight: 650;
+  }
+  .sentence-select:hover {
+    background-color: #dfe2ee;
+  }
+
+  .pin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    min-height: 30px;
+    padding: 3px 9px;
+    background: var(--paint);
+    box-shadow: 0 0 0 2px var(--color-ink);
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* A larger area to tap than the pin itself. */
+  .pin::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+  .pin::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 2px;
+    height: 12px;
+    background: var(--color-ink);
+  }
+  .pin[data-selected="true"] {
+    background: var(--color-ink);
+    color: #fff;
+    z-index: 3;
+  }
+}
+
+/*
+ * In the evening the controls stand on a dark ground or over a lit room, so their ring is white
+ * with ink inside it. This is outside the layers so that it beats a button's own frame.
+ */
+[data-evening] :focus-visible {
+  --focus: #fff;
+  box-shadow: 0 0 0 3px var(--color-ink);
+}
