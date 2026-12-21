@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { shippedPackages, thirdPartyNotices } from '../../scripts/third-party-notices';
 import { loadPage } from '../../src/load-page';
@@ -97,4 +98,11 @@ describe('page code that does not load', () => {
       expect(each.reload).not.toHaveBeenCalled();
     }
   });
+});
+
+it('describes the share picture in the same words everywhere', () => {
+  const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+  const [, alt] = /!\[(.+?)\]\(public\/share\.png\)/.exec(read('README.md')) ?? [];
+  const [, tag] = /og:image:alt" content="(.+?)"/.exec(read('index.html')) ?? [];
+  expect(tag?.replaceAll('&quot;', '"')).toBe(alt);
 });
