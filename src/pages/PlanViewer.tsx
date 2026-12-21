@@ -28,6 +28,8 @@ const insets = (width: number): Insets =>
     ? { top: 0.13, right: 0.06, bottom: 0.14, left: 0.06 }
     : { top: 0.12, right: 0.12, bottom: 0.15, left: 0.12 };
 const everywhere = () => true;
+/** Two switches share one row on a phone. */
+const slimSwitch = 'max-tablet:text-sm max-tablet:*:px-1.5';
 
 function toggleFullScreen() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -136,7 +138,7 @@ function Viewer({ home }: { home: Home }) {
           className={`absolute right-4 bottom-2 left-4 flex items-center justify-between gap-4 tablet:right-6 tablet:bottom-[22px] tablet:left-6 ${evening ? 'text-paper' : ''}`}
         >
           <Lever className={`max-tablet:flex-1 ${room ? 'invisible' : ''}`} />
-          <div className="flex gap-2 max-tablet:hidden">
+          <div className="ml-auto flex gap-2 max-tablet:hidden">
             {has3d && (
               <button
                 type="button"
@@ -167,10 +169,11 @@ function Viewer({ home }: { home: Home }) {
           </p>
         </div>
         {has3d ? (
-          <div className="grid gap-2 max-tablet:auto-cols-fr max-tablet:grid-flow-col tablet:gap-2.5">
+          <div className="grid gap-2 max-tablet:auto-cols-[minmax(min-content,1fr)] max-tablet:grid-flow-col tablet:gap-2.5">
             <TimeSwitch
               evening={evening}
               onChange={(next) => put('time', next ? 'evening' : undefined)}
+              className={slimSwitch}
             />
             <StoreySwitch
               home={home}
@@ -179,6 +182,7 @@ function Viewer({ home }: { home: Home }) {
                 leave();
                 setStorey(next);
               }}
+              className={slimSwitch}
             />
           </div>
         ) : (

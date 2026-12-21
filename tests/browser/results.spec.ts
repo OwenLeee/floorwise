@@ -32,6 +32,26 @@ test('draws the homes as models', async ({ page }) => {
   await page.getByRole('button', { name: 'Models' }).click();
   await expect(page.locator('[data-picture="drawn"]').first()).toBeVisible();
   await expect(page).toHaveURL('/homes/vancouver?view=models');
+  // Each picture hangs from the middle of its tile, and no tile is wider than its column.
+  const gaps = await page.locator(tiles).evaluateAll((all) =>
+    all.map((tile) => {
+      const middleOf = (element: Element | null | undefined) => {
+        const { left = 0, right = 0 } = element?.getBoundingClientRect() ?? {};
+        return (left + right) / 2;
+      };
+      const picture = tile.querySelector('[data-picture]');
+      const column = tile.closest('section')?.querySelector('ul')?.getBoundingClientRect();
+      return {
+        offCentre: Math.abs(middleOf(picture) - middleOf(picture?.parentElement)),
+        over: tile.getBoundingClientRect().right - (column?.right ?? 0),
+      };
+    }),
+  );
+  expect(gaps).toHaveLength(6);
+  for (const { offCentre, over } of gaps) {
+    expect(offCentre).toBeLessThan(1);
+    expect(over).toBeLessThan(1);
+  }
 });
 
 test('links pins with the list', async ({ page }) => {

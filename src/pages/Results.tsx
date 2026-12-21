@@ -323,7 +323,13 @@ function Tile({ home, view, selected, onPoint }: TileProps) {
           {view === 'plans' ? (
             <PlanDrawing plan={home.plan} className="drop-shadow-[0_5px_7px_#17193b33]" />
           ) : (
-            <ModelPicture home={home} width={720} height={560} className="h-[280px] w-[360px]" />
+            // Wider than most tiles, so it hangs from the middle and never stretches the column.
+            <ModelPicture
+              home={home}
+              width={720}
+              height={560}
+              className="absolute top-1/2 left-1/2 h-[280px] w-[360px] -translate-1/2"
+            />
           )}
         </div>
         <div className="mt-2.5 flex justify-between gap-3 text-[17px] font-bold">
