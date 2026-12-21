@@ -1,0 +1,11 @@
+{
+  "name": "floorwise",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Twelve fictional homes you can stand inside. A portfolio demo.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  }
+}
