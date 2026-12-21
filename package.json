@@ -41,6 +41,7 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "test:browser": "playwright test",
+    "pictures": "playwright test --config playwright.pictures.config.ts",
     "size": "node scripts/check-size.mjs",
     "frames": "node scripts/measure-frames.mjs",
     "viewpoints": "node scripts/viewpoints.mjs",
