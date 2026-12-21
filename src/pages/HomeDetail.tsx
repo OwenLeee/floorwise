@@ -196,7 +196,14 @@ function Pictures({ home }: { home: Home }) {
       {roomsToPicture(home)
         .slice(0, 3)
         .map((room, i) => (
-          <RoomLink key={room.slug} home={home} room={room} evening={i === 1} large={i === 0}>
+          <RoomLink
+            key={room.slug}
+            home={home}
+            room={room}
+            evening={i === 1}
+            large={i === 0}
+            fromHome
+          >
             <b className="font-[650]">{room.name}</b>, {formatRoomArea(home, room)}
             {i === 1 && ', evening'}
           </RoomLink>
