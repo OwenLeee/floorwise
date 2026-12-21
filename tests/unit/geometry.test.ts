@@ -3,6 +3,7 @@ import { findHome, homes } from '../../src/data/homes';
 import { casement, door, inside, item, outside } from '../../src/data/plans/builders';
 import type { FurnitureKind, Home, Side } from '../../src/data/types';
 import saved from '../../src/data/viewpoints.json';
+import { filterHomes, readFilters } from '../../src/geometry/filter-homes';
 import { furnitureBoxes } from '../../src/geometry/furniture';
 import {
   formatBedrooms,
@@ -132,5 +133,47 @@ describe('furniture', () => {
         expect(box.z + box.depth).toBeLessThanOrEqual(4.1 + 0.02);
       }
     }
+  });
+});
+
+describe('filters', () => {
+  const read = (city: string | undefined, search = '') =>
+    readFilters(city, new URLSearchParams(search));
+
+  it('sorts from smallest by default', () => {
+    const areas = filterHomes(read(undefined)).map(homeArea);
+    expect(areas).toHaveLength(12);
+    expect(areas).toEqual([...areas].sort((a, b) => a - b));
+  });
+  it('filters by size and rent together', () => {
+    const found = filterHomes(read('hong-kong', 'beds=2&max=20000'));
+    expect(found.length).toBeGreaterThan(0);
+    for (const each of found) {
+      expect(each).toMatchObject({ city: 'hong-kong', bedrooms: 2 });
+      expect(each.rent).toBeLessThanOrEqual(20000);
+    }
+  });
+  it('sorts by rent, and by rent for the space', () => {
+    const rents = filterHomes(read('vancouver', 'sort=rent')).map(({ rent }) => rent);
+    expect(rents).toEqual([...rents].sort((a, b) => a - b));
+    const values = filterHomes(read('vancouver', 'sort=value')).map((h) => h.rent / homeArea(h));
+    expect(values).toEqual([...values].sort((a, b) => a - b));
+  });
+  it('ignores what it does not know, and rents without a city', () => {
+    expect(read('atlantis', 'beds=99&max=1&sort=magic&view=xray')).toEqual({
+      city: undefined,
+      bedrooms: undefined,
+      maxRent: undefined,
+      sort: 'size',
+      view: 'plans',
+    });
+    for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty', 'valueOf']) {
+      expect(read(name).city, name).toBeUndefined();
+    }
+    expect(read(undefined, 'max=20000&sort=rent')).toMatchObject({
+      maxRent: undefined,
+      sort: 'size',
+    });
+    expect(read('vancouver', 'max=20000').maxRent).toBeUndefined();
   });
 });
