@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { shippedPackages, thirdPartyNotices } from '../../scripts/third-party-notices';
 import { loadPage } from '../../src/load-page';
 import hosting from '../../vercel.json';
 
@@ -50,6 +51,29 @@ describe('security headers', () => {
     expect(headersFor('/homes/slipway-court')['X-Robots-Tag']).toBe('noindex');
     expect(everywhere['X-Robots-Tag']).toBeUndefined();
     expect(headersFor('/assets/index.js')['Cache-Control']).toContain('immutable');
+  });
+});
+
+describe('third-party notices', () => {
+  const text = thirdPartyNotices();
+
+  it('carries a copyright line and licence for every package that ships', () => {
+    const names = shippedPackages().map(([path]) => path);
+    expect(names.length).toBeGreaterThan(25);
+    for (const path of names) {
+      const name = path.split('node_modules/').at(-1) ?? '';
+      const start = text.indexOf(`\n${name} `);
+      expect(start, name).toBeGreaterThan(-1);
+      const part = text.slice(start, text.indexOf('-'.repeat(80), start));
+      expect(part, name).toMatch(/copyright|\(c\)|©/i);
+    }
+  });
+  it('covers the parts that visitors see most', () => {
+    for (const name of ['react-dom', 'three', 'maplibre-gl', 'tailwindcss', 'archivo']) {
+      expect(text).toContain(`${name} `);
+    }
+    expect(text).toContain('SIL OPEN FONT LICENSE');
+    expect(text).toContain('Open Database License');
   });
 });
 
