@@ -1,9 +1,26 @@
 import { lazy, type ReactNode, Suspense, useLayoutEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from 'react-router';
+import {
+  BrowserRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigationType,
+  useParams,
+} from 'react-router';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { isCityId } from './data/cities';
 import { loadPage } from './load-page';
 
+const Results = lazy(() => loadPage(() => import('./pages/Results')));
 const NotFound = lazy(() => loadPage(() => import('./pages/NotFound')));
+
+/** /homes and /homes/vancouver share one place in the address. */
+function Homes() {
+  const { slug } = useParams();
+  if (slug === undefined) return <Results />;
+  if (isCityId(slug)) return <Results city={slug} />;
+  return <NotFound />;
+}
 
 /** A followed link starts at the top. Back and forward keep the place, as browsers do. */
 function StartAtTop() {
@@ -26,6 +43,7 @@ export const App = () => (
     <Guarded>
       <Suspense fallback={<div className="min-h-screen" />}>
         <Routes>
+          <Route path="homes/:slug?" element={<Homes />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
