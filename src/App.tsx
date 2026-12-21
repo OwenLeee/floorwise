@@ -9,17 +9,20 @@ import {
 } from 'react-router';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { isCityId } from './data/cities';
+import { findHome } from './data/homes';
 import { loadPage } from './load-page';
 
 const Results = lazy(() => loadPage(() => import('./pages/Results')));
+const HomeDetail = lazy(() => loadPage(() => import('./pages/HomeDetail')));
 const NotFound = lazy(() => loadPage(() => import('./pages/NotFound')));
 
-/** /homes and /homes/vancouver share one place in the address. */
+/** /homes, /homes/vancouver and /homes/slipway-court share one place in the address. */
 function Homes() {
   const { slug } = useParams();
   if (slug === undefined) return <Results />;
   if (isCityId(slug)) return <Results city={slug} />;
-  return <NotFound />;
+  const home = findHome(slug);
+  return home ? <HomeDetail key={home.id} home={home} /> : <NotFound />;
 }
 
 /** A followed link starts at the top. Back and forward keep the place, as browsers do. */
