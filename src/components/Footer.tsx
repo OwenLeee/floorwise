@@ -5,6 +5,7 @@ export const Footer = () => (
       drawn, not real.
     </span>
     <span className="flex gap-5 *:underline *:underline-offset-4">
+      <a href="/third-party-notices.txt">Third-party notices</a>
       <a href="https://owenlee.dev">owenlee.dev</a>
     </span>
   </footer>

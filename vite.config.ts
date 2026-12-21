@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { configDefaults, defineConfig } from 'vitest/config';
+import { thirdPartyNotices } from './scripts/third-party-notices.ts';
 import hosting from './vercel.json' with { type: 'json' };
 
 /** `npm run preview` answers with the headers that Vercel will send, so tests run under them. */
@@ -33,8 +34,21 @@ const notFoundPage: Plugin = {
   },
 };
 
+/** The licences of everything the site sends to a visitor. The footer links to them. */
+const notices: Plugin = {
+  name: 'third-party-notices',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({
+      type: 'asset',
+      fileName: 'third-party-notices.txt',
+      source: thirdPartyNotices(),
+    });
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), hostingHeaders, notFoundPage],
+  plugins: [react(), tailwindcss(), hostingHeaders, notFoundPage, notices],
   build: { manifest: true, target: 'es2023', assetsInlineLimit: 1024, chunkSizeWarningLimit: 1200 },
   test: {
     include: ['tests/unit/**/*.test.ts'],
