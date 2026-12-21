@@ -264,7 +264,7 @@ export const homes: readonly Home[] = [
     details: ['Porch and deck', 'Two bathrooms', 'In-suite laundry', 'Walk-in closet'],
     view: { label: 'Porches and plum trees', towards: ['street', 'trees'] },
     description:
-      'The main floor of a wooden house, wide enough for three bedrooms on one level and a table for eight.',
+      'The main floor of a wooden house, wide enough for three bedrooms on one level and a table for four.',
   },
 ];
 
