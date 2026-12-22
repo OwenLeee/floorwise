@@ -283,3 +283,16 @@ test.describe('reduced motion', () => {
     expect(moving).toBe(0);
   });
 });
+
+test('the preview server keeps real files for a year, and missing ones not at all', async ({
+  page,
+}) => {
+  const html = await (await page.request.get('/')).text();
+  const real = await page.request.get(/\/assets\/[^"]+\.js/.exec(html)?.[0] ?? '');
+  expect(real.status()).toBe(200);
+  expect(real.headers()['cache-control']).toContain('immutable');
+  const missing = await page.request.get('/assets/nothing.js');
+  expect(missing.status()).toBe(404);
+  expect(missing.headers()['cache-control']).toBe('no-store');
+  expect(missing.headers()['x-content-type-options']).toBe('nosniff');
+});

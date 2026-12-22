@@ -1,12 +1,14 @@
+import { existsSync } from 'node:fs';
 import { copyFile } from 'node:fs/promises';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { configDefaults, defineConfig } from 'vitest/config';
+import missingAsset from './api/missing-asset.ts';
 import { thirdPartyNotices } from './scripts/third-party-notices.ts';
 import hosting from './vercel.json' with { type: 'json' };
 
-/** `npm run preview` answers with the headers that Vercel will send, so tests run under them. */
+/** `npm run preview` answers with the headers that Vercel will send, and its answer for a missing asset. */
 const hostingHeaders: Plugin = {
   name: 'hosting-headers',
   configurePreviewServer(server) {
@@ -21,6 +23,14 @@ const hostingHeaders: Plugin = {
         }
       }
       next();
+    });
+    server.middlewares.use(async (request, response, next) => {
+      const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+      if (!pathname.startsWith('/assets/') || existsSync(`dist${pathname}`)) return next();
+      const answer = missingAsset.fetch();
+      response.statusCode = answer.status;
+      response.setHeaders(answer.headers);
+      response.end(await answer.text());
     });
   },
 };
