@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createServer } from 'vite';
 import { describe, expect, it, vi } from 'vitest';
+import missingAsset from '../../api/missing-asset';
 import { shippedPackages, thirdPartyNotices } from '../../scripts/third-party-notices';
 import { loadPage } from '../../src/load-page';
 import hosting from '../../vercel.json';
@@ -53,6 +54,16 @@ describe('security headers', () => {
     expect(headersFor('/homes/slipway-court')['X-Robots-Tag']).toBe('noindex');
     expect(everywhere['X-Robots-Tag']).toBeUndefined();
     expect(headersFor('/assets/index.js')['Cache-Control']).toContain('immutable');
+  });
+  // How Vercel puts these together is not tested here. The README says how to check the live site.
+  it('has an answer of its own for a missing file, which nobody keeps', () => {
+    expect(hosting.rewrites).toContainEqual({
+      source: '/assets/(.*)',
+      destination: '/api/missing-asset',
+    });
+    const answer = missingAsset.fetch();
+    expect(answer.status).toBe(404);
+    expect(answer.headers.get('Cache-Control')).toBe('no-store');
   });
 });
 

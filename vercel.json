@@ -6,7 +6,10 @@
   "outputDirectory": "dist",
   "cleanUrls": false,
   "trailingSlash": false,
-  "rewrites": [{ "source": "/homes(.*)", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/homes(.*)", "destination": "/index.html" },
+    { "source": "/assets/(.*)", "destination": "/api/missing-asset" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
